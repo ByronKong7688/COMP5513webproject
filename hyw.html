@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>香園圍交通資訊</title>
+
+  <!-- CSS goes here -->
+  <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+.map-header img {
+  width: 24px;
+  height: 24px;
+  margin-left: 12px;
+  transition: transform 0.2s ease;
+}
+
+.map-header img:hover {
+  transform: scale(1.1);
+}
+
+.map-header {
+  display: flex;
+  justify-content: space-between;
+  color: white;
+  align-items: center;
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-bottom: 1px solid #ddd;
+  font-family: "Noto Sans TC", sans-serif;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.header-title {
+  font-size: 20px;
+  font-weight: bold;
+  color: #333;
+}
+
+.header-icons a {
+  margin-left: 12px;
+  display: inline-block;
+}
+
+.header-icons img {
+  width: 24px;
+  height: 24px;
+  vertical-align: middle;
+  transition: transform 0.2s ease;
+}
+
+.header-icons img:hover {
+  transform: scale(1.1);
+}
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background-color: #f0f4f8;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+
+        .map-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+            max-width: 1200px;
+            min-width: 300px;
+            min-height: 300px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+.map-layout {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 2rem;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+/* Sidebar vertical when beside map */
+.links-sidebar {
+  flex: 1 1 150px;
+}
+
+.links-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 150px;
+  min-height: 150px;
+}
+
+/* Map container */
+        .map-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 2rem 0;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+        }
+
+/* Responsive: stack sidebar on top and make links horizontal */
+@media (max-width: 768px) {
+  .map-layout {
+    flex-direction: column;
+    padding: 1rem;
+  }
+
+  .links-container {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .external-link {
+    flex: 1 1 120px;
+    text-align: center;
+  }
+}
+
+        /* Dropdown selector box */
+        .view-selector {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 20;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            padding: 10px;
+        }
+
+        .view-selector select {
+            padding: 8px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            background: white;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+
+        .view-selector select:hover {
+            border-color: #4a90e2;
+        }
+
+        .view-selector select:focus {
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        /* Route Search Box */
+        .route-search-box {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 25;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            display: none;
+            width: 100;
+        }
+
+        .route-search-box.active {
+            display: block;
+        }
+
+        .route-search-box input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .route-search-box button {
+            width: 100%;
+            padding: 10px;
+            background: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .map-svg {
+            width: 100%;
+            height: auto;
+            min-height: 500px;
+        }
+
+        /* Clickable area styles */
+        .clickable-area {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+        }
+
+        .clickable-area:hover {
+            opacity: 0.3;
+            fill: #4a90e2;
+        }
+
+        .area-label {
+            pointer-events: none;
+            font-size: 16px;
+            font-weight: bold;
+            fill: #333;
+            text-anchor: middle;
+        }
+
+        /* Area info tooltip */
+        .area-tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-size: 14px;
+            pointer-events: none;
+            display: none;
+            z-index: 30;
+        }
+
+.location-btn {
+  position: static;
+  width: 100%;
+  height: 100%;
+  font-size: 14px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #4a90e2;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+        .location-btn:hover {
+            background: #357abd;
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+
+        /* Border crossing buttons */
+.border-btn {
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  font-size: 14px;
+  font-weight: bold;
+  text-align: center;
+  line-height: 40px;
+  background: #9c27b0;
+  color: white;
+  text-decoration: none;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(156, 39, 176, 0.3);
+  transition: all 0.3s ease;
+}
+
+.border-btn:hover {
+  background: #7b1fa2;
+  transform: scale(1.05);
+}
+
+        .btn-yuenlong {
+            top: 30%;
+            left: 35%;
+        }
+
+        .btn-tuenmun {
+            top: 35%;
+            left: 20%;
+        }
+
+        .btn-sheungshui {
+            top: 15%;
+            left: 50%;
+        }
+
+        .btn-fanling {
+            top: 18%;
+            left: 40%;
+        }
+
+        .btn-taipo {
+            top: 25%;
+            left: 55%;
+        }
+
+        .btn-shatin {
+            top: 35%;
+            left: 65%;
+        }
+
+        /* Border crossing positions */
+        .btn-luohu {
+            top: 10%;
+            left: 45%;
+        }
+
+        .btn-futian {
+            top: 8%;
+            left: 35%;
+        }
+
+        .btn-shenzhenwan {
+            top: 25%;
+            left: 15%;
+        }
+
+        .links-container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .external-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 30px;
+            background: white;
+            border-radius: 15px;
+            text-decoration: none;
+            color: #333;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .external-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        }
+
+.hyw-marker {
+  font-size: 14px;
+  font-weight: bold;
+  background: #f44336;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+}
+
+        /* Page content for sub-pages */
+        .page-content {
+            display: none;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            margin: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            max-width: 1000px;
+            margin: 20px auto;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        .back-btn {
+            background: #4a90e2;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        /* Hide/show map views */
+.map-view {
+  display: none;
+}
+
+        .map-view.active {
+            display: block;
+        }
+
+        /* Area info page styles */
+        .area-info-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .area-header {
+            background: linear-gradient(135deg, #4a90e2 0%, #667eea 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .area-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .info-card {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-card h3 {
+            color: #4a90e2;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .location-btn, .border-btn {
+                font-size: 14px;
+                padding: 8px 16px;
+            }
+
+            .links-container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .external-link {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+
+            .area-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+#subpage CSS
+
+        /* Previous main styles remain... */
+
+        h2, p {
+            margin: 10px;
+        }
+
+        ul {
+          list-style-type: none;
+          margin: 0;
+          padding: 0;
+          overflow: hidden;
+          background-color: #333333;
+          position: sticky;
+          top: 0;
+          z-index: 100
+        }
+
+        ul li {
+          float: left;
+        }
+
+        ul li button {
+          display: block;
+          background-color: transparent;
+          color: white;
+          border: none;
+          text-align: center;
+          padding: 14px 16px;
+          font-size: 16px;
+          cursor: pointer;
+        }
+
+        ul li button:hover {
+          background-color: #111111;
+        }
+
+        /* Sub-page Container */
+        .route-container {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            color: #333333;
+        }
+
+        .route-header {
+            background: linear-gradient(135deg, #4a90e2 0%, #667eea 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(74, 144, 226, 0.3);
+        }
+
+        .route-header h2 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        /* Route Selector */
+        .route-selector-container {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .route-selector-container label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333333;
+            margin-right: 15px;
+        }
+
+        .route-selector-container select {
+            padding: 10px 20px;
+            font-size: 16px;
+            border: 2px solid #4a90e2;
+            border-radius: 8px;
+            background: white;
+            color: #333333;
+            cursor: pointer;
+            min-width: 200px;
+        }
+
+        /* Direction Header */
+        .direction-header {
+            background: #4a90e2;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin: 30px 0 20px 0;
+            font-size: 18px;
+            font-weight: 600;
+            box-shadow: 0 3px 10px rgba(74, 144, 226, 0.3);
+        }
+
+        /* Standardized Station Table */
+        .station-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 20px 0;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
+            font-size: 16px;
+            color: #333333;
+        }
+
+        .station-table thead {
+            background: #f8f9fa;
+        }
+
+        .station-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 16px;
+            color: #333333;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .station-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #333333;
+            font-size: 16px;
+        }
+
+        .station-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .station-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Station Number */
+
+.station-number {
+  display: inline-flex;
+  align-items: center;           /* Vertically center */
+  justify-content: center;       /* Horizontally center */
+  width: 32px;
+  height: 32px;
+  background-color: white;
+  border: 4px solid red;
+  border-radius: 50%;
+  color: black;
+  font-weight: bold;
+  font-size: 14px;
+  position: relative;
+  vertical-align: middle;
+}
+
+/* Black stick below the circle */
+.station-number::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 16px;
+  background-color: black;
+}
+
+        /* First and last row text in red */
+        .station-table tbody tr:first-child td,
+        .station-table tbody tr:last-child td {
+            color: #ff0000 !important;
+        }
+
+        /* First and last row text in red */
+        .station-table tbody tr:first-child td tbody tr:first-child .station-name,
+        .station-table tbody tr:last-child td tbody tr:first-child .station-name {
+            color: #ff0000 !important;
+        }
+
+        /* Station Name */
+        .station-name {
+            color: #333333;
+            font-weight: 500;
+        }
+
+.mtr::after {
+  content: "🚇"; /* MTR-style emoji */
+  margin-left: 6px;
+  font-size: 16px;
+}
+
+
+        /* Back Button */
+        .back-btn {
+            background: #4a90e2;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            box-shadow: 0 3px 10px rgba(74, 144, 226, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #357abd;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(74, 144, 226, 0.4);
+        }
+
+        /* Ensure all text is dark and readable */
+        .page-content {
+            color: #333333;
+        }
+
+        .page-content p {
+            color: #333333;
+            font-size: 16px;
+        }
+
+        /* Hide route details by default */
+        .route-details {
+            display: block;
+        }
+
+        .route-details.hidden {
+            display: none;
+        }
+
+        aside {
+          width: 30%;
+          padding-left: 15px;
+          margin-left: 15px;
+          float: right;
+          font-style: italic;
+          background-color: lightgray;
+        }
+
+        .image-container {
+            max-width: 100%;
+            margin: 1em auto;
+            text-align: center;
+        }
+
+        .responsive-img {
+            width: 100%;
+            height: auto;
+        }
+
+
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="map-header">
+    <div class="header-title">香園圍交通資訊</div>
+    <div class="header-icons">
+      <a href="https://www.facebook.com/" target="_blank" aria-label="Facebook">
+        <img src="https://www.svgrepo.com/show/183607/facebook.svg" alt="Facebook" />
+      </a>
+      <a href="https://www.instagram.com/" target="_blank" aria-label="Instagram">
+        <img src="https://www.svgrepo.com/show/299431/instagram.svg" alt="Instagram" />
+      </a>
+      <a href="#" onclick="sharePage()" aria-label="Share">
+        <img src="https://www.svgrepo.com/show/13662/share.svg" alt="Share" />
+      </a>
+    </div>
+  </header>
+
+  <!-- Main content -->
+    <!-- Main Page -->
+<div class="main-only">
+  <section class="map-layout">
+  <section class="links-sidebar">
+    <div class="links-container">
+      <a href="https://www.hko.gov.hk/tc/index.html" target="_blank" class="external-link">香港天文台</a>
+      <a href="https://www.sb.gov.hk/chi/bwt/detail.html?cp=hyw&type=outbound" target="_blank" class="external-link">口岸通</a>
+      <a href="https://www.td.gov.hk/tc/home/index.html" target="_blank" class="external-link">運輸署</a>
+    </div>
+  </section>
+
+    <section class="map-container">
+    <div id="main-page" class="main-container">
+        <div class="map-container">
+            <!-- Dropdown selector with area info option -->
+            <div class="view-selector">
+                <select id="mapViewSelector" onchange="switchMapView()">
+                    <option value="transport-view">交通資訊</option>
+                    <option value="border-view">其他口岸資訊</option>
+                    <option value="bus-route">巴士路線搜尋</option>
+                    <option value="area-info">地區資訊</option>
+                </select>
+            </div>
+
+            <!-- Route Search Box -->
+            <div class="route-search-box">
+                <h3>搜尋巴士路線</h3>
+                <input type="text" id="routeSearchInput" placeholder="輸入路線編號 (如: B7, B8, B9, B9A)">
+                <button onclick="searchRoute()">搜尋</button>
+            </div>
+
+            <!-- Area Tooltip -->
+            <div class="area-tooltip" id="areaTooltip"></div>
+
+            <!-- Transport View -->
+            <div id="transport-view" class="map-view active">
+                <svg class="map-svg" viewBox="0 0 1024 749" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="seaGradient" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#e3f2fd"/>
+                            <stop offset="100%" stop-color="#bbdefb"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="0" y="0" width="1024" height="749" rx="18" fill="url(#seaGradient)"/>
+                    <image
+                        href="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Map_of_Hong_Kong_18_Districts.svg/1024px-Map_of_Hong_Kong_18_Districts.svg.png"
+                        x="0" y="0" width="1024" height="749"
+                    />
+
+
+  <!-- 元朗 -->
+  <foreignObject x="360" y="220" width="100" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml">
+      <button class="location-btn" onclick="showPage('yuenlong')">元朗</button>
+    </div>
+  </foreignObject>
+
+  <!-- 屯門 -->
+  <foreignObject x="280" y="260" width="100" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml">
+      <button class="location-btn" onclick="showPage('tuenmun')">屯門</button>
+    </div>
+  </foreignObject>
+
+  <!-- 上水 -->
+  <foreignObject x="480" y="100" width="100" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml">
+      <button class="location-btn" onclick="showPage('sheungshui')">上水</button>
+    </div>
+  </foreignObject>
+
+  <!-- 粉嶺 -->
+  <foreignObject x="420" y="140" width="100" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml">
+      <button class="location-btn" onclick="showPage('fanling')">粉嶺</button>
+    </div>
+  </foreignObject>
+
+  <!-- 大埔 -->
+  <foreignObject x="520" y="200" width="100" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml">
+      <button class="location-btn" onclick="showPage('taipo')">大埔</button>
+    </div>
+  </foreignObject>
+
+  <!-- 沙田 -->
+  <foreignObject x="620" y="260" width="100" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml">
+      <button class="location-btn" onclick="showPage('shatin')">沙田</button>
+    </div>
+  </foreignObject>
+
+  <foreignObject x="560" y="30" width="120" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml" class="hyw-marker">
+      香園圍口岸
+    </div>
+  </foreignObject>
+
+
+                </svg>
+
+
+            </div>
+
+            <!-- Border Crossings View -->
+            <div id="border-view" class="map-view">
+                <svg class="map-svg" viewBox="0 0 1024 749" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="seaGradient2" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#e3f2fd"/>
+                            <stop offset="100%" stop-color="#bbdefb"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="0" y="0" width="1024" height="749" rx="18" fill="url(#seaGradient2)"/>
+                    <image
+                        href="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Map_of_Hong_Kong_18_Districts.svg/1024px-Map_of_Hong_Kong_18_Districts.svg.png"
+                        x="0" y="0" width="1024" height="749"
+                    />
+
+<!-- 香園圍口岸 -->
+  <foreignObject x="560" y="30" width="120" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml" class="hyw-marker">香園圍口岸</div>
+  </foreignObject>
+
+<!-- 羅湖口岸 -->
+  <foreignObject x="480" y="60" width="120" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml">
+      <a href="https://www.sb.gov.hk/chi/bwt/detail.html?cp=lws&type=outbound" target="_blank" class="border-btn">羅湖口岸</a>
+    </div>
+  </foreignObject>
+
+  <!-- 福田口岸 -->
+  <foreignObject x="520" y="90" width="120" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml">
+      <a href="https://www.sb.gov.hk/chi/bwt/detail.html?cp=lsc&type=outbound" target="_blank" class="border-btn">福田口岸</a>
+    </div>
+  </foreignObject>
+
+  <!-- 深圳灣口岸 -->
+  <foreignObject x="220" y="320" width="120" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml">
+      <a href="https://www.sb.gov.hk/chi/bwt/detail.html?cp=sbc&type=outbound" target="_blank" class="border-btn">深圳灣口岸</a>
+    </div>
+  </foreignObject>
+                </svg>
+
+            </div>
+
+            <!-- Bus Route Search View -->
+            <div id="bus-route" class="map-view">
+                <div style="text-align: center; padding: 50px;">
+                    <h2>請在上方輸入巴士路線編號</h2>
+                    <p style="color: #666; margin-top: 20px;">可用路線: B7, B8, B9, B9A</p>
+                </div>
+            </div>
+
+<!-- Area Information View -->
+<div id="area-info" class="map-view">
+    <svg class="map-svg" viewBox="0 0 1024 749" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <linearGradient id="seaGradient3" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e3f2fd"/>
+                <stop offset="100%" stop-color="#bbdefb"/>
+            </linearGradient>
+        </defs>
+
+        <!-- Background -->
+        <rect x="0" y="0" width="1024" height="749" rx="18" fill="url(#seaGradient3)"/>
+
+        <!-- Base map image -->
+        <image
+            href="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Map_of_Hong_Kong_18_Districts.svg/1024px-Map_of_Hong_Kong_18_Districts.svg.png"
+            x="0" y="0" width="1024" height="749"
+            style="opacity: 0.8;"
+        />
+
+      <!-- Tuen Mun -->
+      <g transform="scale(0.74) translate(-50, -10)">
+        <path
+          d="m 365.03125,328.65625 -48.21875,0.25 -6.3125,14.40625 -0.875,4.5625 -4.6875,2.125 0.375,4.0625 -5.03125,2.125 -5.4375,6.6875 -1.53125,-3.53125 1.28125,-2.25 -0.15625,-1 -0.25,0.21875 -3.9375,-4.125 -5,0.53125 -3.5625,-3.1875 -9.46875,3.03125 0.34375,6.78125 -4.625,2.84375 -0.1875,-7.65625 -11.96875,0.34375 -10,4.09375 -6.78125,1.09375 -4.46875,11.78125 -3.375,0.34375 -14.65625,13.75 -4.09375,7.875 -2.15625,2.3125 7.15625,2.3125 4.09375,2.34375 5.34375,-1.4375 3.40625,2.5 3.40625,0.71875 6.59375,5.15625 1.4375,8.59375 -4.125,4.46875 1.78125,4.4375 0.90625,3.40625 8.21875,3.9375 3.9375,7.84375 -0.1875,14.125 -3.75,9.8125 -2.875,1.4375 -3.5625,0 -2.3125,3.5625 2.5,5.1875 -2.15625,2.125 3.75,-0.71875 13.03125,11.625 6.4375,3.75 3.21875,-0.90625 3.40625,1.4375 6.40625,-3.5625 5.1875,0.6875 3.03125,-1.78125 6.4375,2.875 4.8125,1.25 6.25,6.96875 13.21875,0.53125 8.03125,-7.34375 0.1875,-3.375 6.4375,-5.71875 2.84375,-3.21875 6.59375,-1.78125 3.40625,1.4375 24.46875,5.53125 1.4375,-1.96875 -10,-22.5 0.34375,-9.65625 5.34375,-8.90625 3.9375,-12.5 0.375,-13.9375 5.6875,-5.34375 1.8125,-9.3125 2.84375,0 0,8.21875 -3.9375,8.9375 -3.5625,18.21875 -7.84375,17.125 -1.09375,6.09375 2.5,3.5625 13.21875,-5 2.875,5 5,0 2.125,5.71875 12.5,6.0625 7.5,8.5625 6.0625,-1.78125 4.3125,3.59375 7.125,-5.375 -2.125,7.15625 -7.875,6.40625 2.15625,5 7.5,-1.78125 5.34375,8.21875 0.71875,2.875 6.78125,-2.5 11.4375,-7.5 9.625,1.0625 -2.09375,5.1875 1.53125,1 2.53125,-1.53125 8.5625,3.03125 12.375,-12.875 -2.5,10.125 -6.84375,7.3125 4.0625,4.03125 0.25,2.28125 16.40625,5.5625 1.375,0.0937 0,-10.03125 14.09375,-8.9375 2.25,-7.3125 5.8125,-1.6875 5.625,-3.03125 1.78125,-3.21875 -3.03125,-2.3125 -3.84375,1.9375 -3.84375,-0.6875 -4.90625,-4.0312 -1.09375,-7.6875 -5,-1.0625 -0.25,-5 6.0625,-4.09375 3.65625,1.3125 3.65625,-2.65625 -1.0625,-3.03125 2.875,-1 2.84375,-3.65625 4.46875,2.78125 6.78125,1.5 3.40625,2.3125 3.28125,-0.625 0.8125,-3.65625 -1.875,-3.75 -0.1875,-6.34375 5.90625,-2.21875 12.75,5.4375 4.21875,-4.375 18.5625,0.375 1.96875,-15.28125 0.0937,-15.34375 -19.03125,0.0937 0.0937,-18.6875 6.6875,-0.4375 0.375,-8.84375 -19.90625,-0.34375 0.0625,9.09375 -89.59375,-0.46875 -0.125,-23.96875 -10.5,-0.25 0.125,-17.0625 -15.53125,-0.125 -3.03125,-1.25 -3.40625,0.875 -6.6875,-9.21875 -0.375,-5.1875 5.3125,-12.25 -5.8125,3.03125 -4.15625,-1 -7.09375,4.6875 -6.0625,1.375 -4.15625,-2.03125 -3.65625,0.65625 -3.53125,-1.03125 -25.65625,0.375 -0.125,-6.3125 z"
+          class="clickable-area"
+          onclick="showPage('area-tuenmun')"
+          onmouseover="showAreaTooltip(event, '屯門區')"
+          onmouseout="hideAreaTooltip()"
+          fill="transparent"
+          stroke="red"
+          stroke-width="2"
+        />
+      </g>
+      <text x="280" y="303" class="area-label">屯門</text>
+
+
+      <!-- Yuen Long -->
+      <g translate(-50, -7.4) transform="scale(0.74)">
+      <path
+           d="m 579.97812,98.723788 -3.78125,1.781252 -2.78125,5.03125 -4.0625,2.03125 -1.1875,-0.875 -11.25,9.375 -3.9375,0 -9.28125,-5.875 -8.21875,0.34375 -15.53125,6.78125 -6.96875,7.875 -2.84375,15.15625 -5.53125,5.90625 -13.5625,3.5625 -13.21875,-4.28125 -6.78125,-0.71875 -7.15625,3.03125 -9.65625,9.84375 -1.0625,2.3125 -3.21875,1.4375 -1.40625,3.375 -4.65625,4.46875 0.1875,8.75 -0.90625,2.15625 1.4375,7.5 -1.0625,4.8125 9.8125,5.90625 0,2.125 -6.78125,0.1875 2.5,16.96875 4.625,0.34375 0.1875,1.78125 -5.1875,3.21875 -3.21875,4.65625 -1.40625,-0.375 2.84375,-8.375 -2.5,-7.875 -4.625,-8.5625 -2.5,2.84375 -1.625,-0.34375 -4.46875,-1.4375 -10.71875,2.34375 -6.78125,6.0625 -4.8125,6.4375 -3.40625,0.53125 -2.3125,-2.15625 -9.46875,5.71875 -2.65625,-1.25 -10,0 -6.96875,5.90625 -5.375,10.15625 -3.5625,13.03125 3.40625,10.375 3.5625,9.46875 -1.78125,1.78125 -7.5,-15.53125 -0.375,-13.21875 5.90625,-14.8125 9.46875,-10.71875 13.75,-1.4375 5.53125,-0.53125 3.375,-3.5625 2.875,-5.90625 1.25,-19.46875 2.5,-2.3125 -3.21875,0.1875 -5,1.59375 -4.8125,-3.5625 -8.59375,-2.6875 -11.0625,-1.0625 0.375,3.75 -6.09375,5.34375 -2.65625,7.5 -2.875,10.90625 -9.8125,7.3125 -10.375,9.09375 -1.40625,3.75 -8.21875,10.90625 5,2.84375 1.59375,2.15625 -9.625,0.53125 -4.125,12.15625 -13.5625,11.40625 -10.34375,1.625 -6.625,3.75 -0.34375,3.75 -3.75,-2.6875 -7.15625,4.125 -5.34375,-1.09375 -3.03125,0 -3.40625,9.125 -2.15625,12.3125 -6.25,2.5 -7.3125,8.40625 -1.4375,1.25 0.5625,8.5625 -3.75,8.9375 -3.0625,3.5625 -13.375,8.21875 2.5,2.5 0.1875,8.375 -1.0625,0.90625 -0.1875,5.59375 2.75,-0.75 4.0625,-5.5625 4.53125,-1 -0.25,-4.3125 5.0625,-2.78125 1,-5.8125 6.8125,-12.875 46.21875,0 1,6.0625 35.625,1.03125 1.75,2.25 4.3125,-2.25 4.78125,-2.28125 4.3125,-2.78125 3.78125,1.25 5.0625,-2.25 -5.5625,13.375 7.3125,12.375 21.71875,1 0.75,16.4375 10.125,1 0.75,23.71875 88.625,0.28125 0.25,-8.34375 20.21875,-0.25 -0.25,8.84375 -6.8125,0.25 0.25,18.6875 18.4375,1 1,16.40625 10.59375,-6.3125 8.34375,-0.5 2.53125,-9.34375 11.125,0.25 9.84375,-9.34375 4.28125,-3.53125 6.8125,1.78125 5.8125,4.28125 3.53125,-0.25 4.8125,-4.28125 12.625,-14.65625 8.59375,-0.5 2.78125,4.78125 7.0625,-1.25 8.59375,-1.78125 0.75,-3.03125 6.0625,-3.78125 3.28125,-2.78125 12.625,2.53125 0.75,-5.8125 4.3125,-5.03125 0.5,-14.40625 -8.09375,-11.875 0,-4.03125 -7.8125,-5.8125 -3.3125,-8.34375 -0.75,-6.8125 -9.34375,-19.6875 0.75,-7.84375 10.625,-12.125 7.3125,-10.09375 3.53125,-1.25 0.78125,-6.59375 9.84375,-10.59375 3.78125,-10.09375 -14.90625,0.25 -2.78125,-6.3125 -5.53125,-0.5 -4.5625,-6.8125 -11.875,0.75 -5.8125,4.53125 -8.5625,-2 -8.84375,6.0625 -9.09375,2.5 -14.90625,0 -0.5,-37.875 6.5625,-11.34375 0.5,-17.1875 -5.03125,-7.84375 0.75,-6.3125 2.28125,-4.28125 -1.78125,-11.125 -3.03125,-0.75 1.25,-9.34375 4.0625,-0.25 2.25,-4.03125 -3.28125,-3.53125 0,-5.5625 -2,-3.28125 3.03125,-10.625 -0.5,-3.03125 -4.0625,-1.75 -1.5,-2.531252 z"
+           class="clickable-area"
+           onclick="showPage('area-yuenlong')"
+           onmouseover="showAreaTooltip(event, '元朗區')"
+           onmouseout="hideAreaTooltip()"
+           fill="transparent"
+           stroke="red"
+           stroke-width="2"
+        />
+      </g>
+      <text x="370" y="207" class="area-label">元朗</text>
+
+
+      <!-- North District -->
+      <g transform="scale(0.74) translate(-50, -10)">
+        <path
+           d="m 802.25,6.75 -3.90625,2.4375 -2.96875,2.28125 -3.46875,10.875 -0.375,1.8125 -9.25,-0.4375 -2.25,9.03125 -1.75,2.875 -1.03125,3.15625 2.84375,4.40625 -0.125,0.09375 0.0312,0.0625 -6.15625,5.28125 0.34375,5 -0.375,0.125 0.0312,0.21875 -5.125,1.5 -4.78125,1.625 -10.78125,-6.84375 -2.3125,0.15625 -4.9375,0.90625 -13.25,5.59375 -4.65625,4.1875 -4.46875,0.875 -1.625,-1.78125 -7.65625,4.46875 1.78125,5 -3.9375,2.125 -1.0625,2.5 -3.75,0.375 -5.90625,-0.375 -0.875,6.625 -6.09375,4.625 -5.15625,0.71875 -4.3125,-2.65625 -1.0625,-11.625 -1.96875,-1.0625 -1.96875,3.03125 -4.4375,1.4375 -2.34375,5.34375 -4.625,1.0625 -1.09375,-6.9375 -11.59375,1.25 -8.03125,-6.4375 -8.9375,0.1875 -3.21875,6.59375 -15.15625,6.59375 -1.09375,3.40625 12.6875,10 0,6.4375 -6.71875,8.65625 0.59375,1.375 3.125,-1.4375 4.375,-5.96875 3.21875,-1.34375 5.71875,5.625 -2.125,12.3125 2.75,10.09375 2.78125,3.125 -3.3125,3.59375 -4.71875,0.625 -0.0937,8.03125 2.75,2.5 1.78125,11.96875 -3.125,4.1875 2.5,9.625 3.40625,4.3125 -2.78125,18.5625 -5.25,9.8125 0.8125,36.96875 19.375,-1.53125 13.1875,-7.5 9.65625,0.71875 9.375,-4.8125 7.40625,0.71875 4.1875,6.34375 6.53125,0.96875 3.125,6.0625 13.84375,-0.875 3.84375,-4.1875 11.59375,-2.15625 8.40625,-5.28125 5.96875,-6.5 5.375,-1.53125 2.65625,-2.125 8.5,-2.96875 3.84375,-10.25 4.625,-1.34375 4.75,1.25 -0.375,-6.6875 -5.4375,-10.625 4.8125,-5.28125 14.28125,0.71875 11.34375,-2.59375 -2.125,7.3125 2.3125,2.59375 10.53125,-2.125 2.6875,6.34375 3.21875,-0.8125 0.4375,-5.8125 7.59375,-12.59375 11.40625,-8.21875 9.03125,-1.3125 14.28125,1.3125 3.5,1.875 4,-1.25 5.1875,4.65625 6.25,0 9.8125,2.9375 10.53125,5.46875 7.0625,-2.25 4.8125,0 8.40625,2.78125 9.46875,0.53125 4.8125,5.71875 2.6875,-0.46875 2.59375,-9.1875 7.65625,-3.5625 9.03125,-13.5 5.09375,-1.78125 3.75,-4.53125 5.875,-1.71875 0,-6.34375 6.53125,-2.84375 1.34375,5.4375 5.78125,4.21875 8.5,13.125 7.5938,5.78125 21.6875,-0.96875 4.7188,0.625 5.9062,-2.0625 0.094,-4.625 5.3436,1.0625 5.2814,-2.59375 6.1561,1.0625 12.5939,-3.21875 11.6875,0.8125 23.5625,14.8125 7.5,1.09375 8.125,5.34375 22.6875,-15.34375 8.6561,-3.40625 1.4375,-4.8125 15.1875,-10.09375 8.8439,-0.96875 10.875,-9.03125 2.875,-5.1875 5.9686,-2.8125 -2.4375,-3.40625 -2.7811,-0.25 -12.375,9.34375 -3.0314,3.53125 -7.8436,0.75 -7.0625,4.8125 -9.5939,0 -7.5625,3.03125 -8.3436,2.5 -4.0314,1.28125 -3.2811,4.53125 0.25,3.53125 -2.5314,2.03125 -5.8125,-9.84375 -8.3436,0 -4.5314,-3.78125 1.75,-2.78125 -2.75,-1 -2.0311,2.5 -3.2814,-2.78125 3.7814,-7.0625 -4.7814,2.03125 -2.5311,-4.5625 -1.2814,5.3125 2.7814,2.03125 -0.25,4.78125 -2.7814,0.5 -3.5311,-5.28125 -5.8125,1 0,-4.03125 2.7811,-4.5625 -3.5311,1.53125 -5.8125,0.75 -5.8125,-3.03125 1.5311,-2.03125 6.8125,-0.75 -2.0311,-2.53125 -2,1.78125 -7.8439,0 -1.75,3.03125 -6.0625,-1.28125 -1.7811,4.3125 -4.7814,-0.5 -5.3125,4.78125 -1.5311,-2 3.5311,-7.34375 4.0625,-0.5 1,-6.3125 -2.0311,-1.5 -3.5314,2.25 0.5,-6.3125 2.5314,-3.03125 -2,-2 2.25,-2.28125 5.3125,2.03125 3.0311,0 4.2814,7.8125 2.5311,-6.3125 -1.25,-1.25 1,-5.0625 5.5625,-1 -3.0311,-4.8125 6.0625,-1.25 5.0625,-4.0625 2.25,-6.0625 -2,0.28125 -3.2814,4.28125 -3.5625,-1.28125 -0.75,2.03125 -3.5311,2.53125 0.25,1.5 -2.5314,1.03125 -2.25,-2.28125 -3.2811,-2.03125 3.5311,-4.78125 1.75,-5.0625 4.0625,-2.28125 -0.5311,-1.5 -2.5,0 -9.3439,3.28125 2,1.53125 -6.0625,2.75 -2,0.78125 -4.5625,0 -4.7811,-0.78125 -3.2814,-3.78125 -2.7811,2.78125 -9.3439,3.53125 -1.5311,-7.0625 2.5311,-6.3125 1.7814,-4.03125 2.25,-3.8125 6.3125,-2.25 1.7811,-2.78125 -2.5311,-2.78125 -4.2814,0 -3.0311,1.5 -0.25,3.5625 -2.7814,1.75 -2.0311,-1.5 0,-5.3125 2.0311,-2.53125 2.5314,-4.28125 -1.7814,-3.53125 -3.7811,0 -2.0314,3.78125 -6.3125,2.53125 -1.7812,-1.78125 -0.25,-4.03125 5.3126,-5.0625 -3.0314,-2.78125 0.5,-1.5 -3.0312,-1.78125 2.7812,-5.3125 4.8125,-3.03125 -4.0625,0 -2.75,-3.53125 -3.0312,0.53125 1.25,6.5625 -2.7813,4.28125 -3.7812,-0.25 -1.2813,-2.53125 2.5313,-3.78125 -4.2813,-0.75 -2.0312,2.5 1.7812,1.78125 -1,1.25 -6.8437,1.03125 -3.53125,-4.8125 1.28125,-4.28125 -4.0625,-2.28125 0.25,6.8125 -3.03125,2.28125 -1.75,-2.28125 0,-4.03125 -3.28125,2.53125 -0.75,9.84375 -4.8125,6.3125 -2.53125,11.375 -11.875,11.59375 -4.03125,-1 -4.28125,-4.28125 0,8.84375 -3.8125,2.5 -8.0625,2.53125 -6.0625,-4.78125 0,5.53125 -2.53125,0 -1.5,4.5625 -9.875,4.28125 1.03125,-6.0625 -3.53125,2.53125 -8.84375,0 -1.28125,3.78125 -3.03125,0 -2.25,-7.5625 2.78125,-4.03125 -1.53125,-3.5625 2.03125,-4.28125 -1.78125,-5.5625 3.28125,-5.28125 5.5625,3.03125 6.0625,-5.0625 1.25,-9.09375 7.59375,-5.5625 -0.5,-4.78125 2.78125,0 2.5,2.78125 7.59375,-2.28125 3.28125,3.03125 2,-1.78125 -0.625,-3.15625 0.84375,-1.5 0,-0.375 1.53125,-3.625 L 946.375,35.5 945.5,34.6875 944.96875,34.5 l -3.5,-0.46875 -1.375,-1.46875 -0.90625,-0.375 -4.5,-5.53125 -3.0625,-3.3125 -3.0625,0.15625 -8,0.53125 -0.71875,-0.1875 -1.375,0.0625 -15.78125,-4.03125 -2.34375,0.28125 -3.40625,1.125 -4.0625,-3.5 -11.46875,3.125 -2.9375,1.625 -3.90625,0.21875 -5.1875,1.40625 -6.59375,-0.75 -11.09375,-1.21875 -0.8125,-0.03125 -4.25,1 L 844.96875,22 l -1.5625,-0.0625 -0.71875,-1.5625 -0.34375,-0.25 -0.9375,-2.5625 -2.71875,-6.03125 -1.875,-0.96875 -3.53125,0.15625 -1.875,1 -5.65625,-0.65625 -1.65625,0.0625 -1.75,-1.21875 -4.3125,-2.5 -6.71875,3.3125 -3,1.78125 -6.0625,-5.75 z"
+           class="clickable-area"
+           onclick="showPage('area-north')"
+           onmouseover="showAreaTooltip(event, '北區')"
+           onmouseout="hideAreaTooltip()"
+           fill="transparent"
+           stroke="red"
+           stroke-width="2"
+        />
+      </g>
+      <text x="592" y="74" class="area-label">北區</text>
+
+
+
+       <!-- Tai Po -->
+      <g transform="scale(0.74) translate(-50, -10)">
+        <path
+           d="m 1197.5625,137.375 -6.5,3.3125 -2.5,5 -12.3125,8.75 -8.9375,1.78125 -14.2812,10.53125 -1.5938,3.5625 -16.9687,8.9375 -13.75,9.8125 -9.125,-6.0625 -6.5938,-0.90625 -22.8437,-13.90625 -15,-1.25 -8.4063,4.09375 -8.2187,-1.96875 -4.8125,3.40625 -5.1875,-1.78125 0.1875,4.46875 -6.625,2.5 -4.2813,-0.5625 -22.6562,1.25 -13.06255,-14.8125 L 992.3125,158 987.5,156.21875 l -1.96875,-6.625 -7.6875,3.40625 0.1875,6.59375 L 972.5,160.5 l -3.75,5 -5.71875,1.4375 -8.375,13.375 -7.5,3.40625 -3.0625,10.1875 -7.5,-5.90625 -23.375,-4.09375 -5.375,2.3125 -12.3125,-6.4375 -15.34375,-2.125 -5.1875,-4.125 -3.5625,1.25 -7.5,-2.84375 -19.46875,0.53125 -12.15625,10 -6.59375,12.3125 -0.90625,5.1875 -4.09375,-0.90625 -1.625,-5.15625 -11.9375,1.40625 0.6875,-9.8125 -10.875,3.21875 -13.9375,-0.375 -4.625,5.71875 5.53125,11.78125 0.15625,4.65625 -7.84375,-0.90625 -4.09375,7.15625 -2.34375,5.1875 -7.84375,1.59375 -2.5,3.21875 -5.71875,1.25 -8.9375,9.09375 -8.21875,3.40625 -4.4375,-0.1875 -6.96875,3.40625 -4.84375,13.21875 -9.28125,10.71875 -1.59375,4.8125 -5.71875,5.875 -15.53125,20.1875 -0.375,5 7.15625,17.3125 3.21875,5 1.25,11.4375 9.46875,8.21875 1.59375,6.59375 6.4375,6.625 0.71875,12.84375 L 730,368 l 16.4375,-1.25 9.46875,4.46875 5.875,-2.15625 3.5625,2.6875 1.625,8.5625 5.71875,-1.40625 5.34375,1.0625 6.96875,-1.625 7.5,3.40625 3.21875,-3.9375 4.8125,1.09375 26.78125,-1.4375 1.25,-5.71875 26.09375,-0.90625 1.40625,-5.6875 29.28125,-0.375 3.21875,-9.8125 2.34375,-10 2.5,0 2.125,7.5 3.03125,-7.5 6.96875,0.71875 1.25,-2.9375 L 895,334.53125 l -3.5625,-10 -17.875,-15 -7.125,1.0625 1.40625,5.71875 -4.625,-0.71875 -3.9375,7.5 -0.71875,-8.90625 2.5,-3.21875 -21.40625,-13.5625 3.1875,-2.875 -4.28125,0 -0.71875,-4.28125 -8.1875,-3.5625 -1.4375,7.125 -2.875,-3.21875 -0.6875,-5.34375 -6.8125,-0.34375 6.8125,-3.21875 5.6875,0.34375 6.09375,3.5625 5.71875,0 3.90625,-4.625 16.4375,-1.0625 10,3.1875 7.84375,-4.28125 3.9375,-12.125 10.375,-6.4375 6.0625,3.9375 4.28125,4.28125 13.21875,0 3.21875,3.9375 -2.5,6.0625 -6.09375,6.0625 6.09375,3.21875 4.28125,-0.34375 4.71875,3.90625 -0.78125,-5.0625 3.03125,-1.5 6.3125,0.75 -4.03125,-4.3125 -8.84375,-1.5 0.5,-7.3125 -4.53125,-6.3125 -7.34375,-1.53125 -6.03125,-8.84375 2,-2 2.03125,-15.9375 12.125,-10.09375 1.5,0.5 5.5625,8.84375 7.5625,3.03125 10.375,-8.59375 10.09375,-0.5 3.78125,-0.5 5.0625,8.34375 -2.03125,1.5 5.5625,2.53125 28.53125,30.8125 -2,10.09375 8.8125,-7.3125 15.1563,-1.53125 1.2812,-2.75 4.5313,-1.78125 4.5625,-11.625 12.875,-10.84375 -2.7813,-9.84375 7.0625,-2.53125 0.5,3.78125 5.5625,-1.78125 1.5313,-5.03125 9.8437,-1.28125 8.0625,0.25 21.4688,-10.34375 7.5937,-2.53125 2.5,-5.8125 15.4063,-2.75 15.4062,-11.375 -6.5625,-1.28125 2.2813,-4.28125 4.0312,-0.25 2.0313,-4.28125 3.7812,0 5.0625,-5.0625 -1.5312,7.3125 5.5625,-3.53125 9.5937,-7.8125 2.7813,-7.09375 8.5937,-7.5625 2.7813,-5.8125 5.8125,-1.75 3.7812,-5.3125 4.7813,-1.28125 2.0312,-2.75 4.0313,-1.78125 5.0625,-5.8125 -2.0938,-2.90625 z"
+           class="clickable-area"
+           onclick="showPage('area-taipo')"
+           onmouseover="showAreaTooltip(event, '大埔區')"
+           onmouseout="hideAreaTooltip()"
+           fill="transparent"
+           stroke="red"
+           stroke-width="2"
+         />
+      </g>
+      <text x="540" y="207" class="area-label">大埔</text>
+
+
+      <!-- Sai Kung -->
+      <g transform="scale(0.74) translate(-50, -10)">
+        <path
+           d="m 1271.4688,303.75 -6.75,2.1875 -1.0313,4.5625 1.7813,4.28125 -2.2813,5.3125 0.5,4.78125 5.3125,5.3125 0.25,6.0625 -0.75,4.28125 4.5313,7.84375 -5.0313,17.90625 -1.2812,7.84375 -7.0625,3.28125 -3.2813,7.3125 -8.0937,9.34375 -11.5938,0.78125 -1.2812,-2.28125 0,-4.28125 -8.0625,-4.3125 -6.3125,0.5 -5.3125,-8.8125 -10.2188,-10.875 -4.5625,0 -4.2812,7.0625 -9.5938,2.53125 -19.0625,-11.25 2.7813,-10.59375 -7.2188,-2.40625 -1.5,-3.90625 -23.5,-4.9375 -6.5625,3.8125 -0.125,6.3125 2.2813,6.9375 -4.5625,5.0625 1.7812,4.15625 -3.9062,3.65625 -19.8438,0.125 -8.3125,-2.53125 -11.375,6.0625 -0.875,12.75 -11.25,12.625 -0.375,4.1875 -8.7187,-1.53125 -3.5313,1.03125 -8.5937,9.21875 -33.3438,0.625 -11.9687,11.34375 0.125,9.75 3.5312,3.15625 -1.0312,3.40625 -16.6563,1.625 1.25,5.3125 -6.9375,9.34375 -4.40625,3.15625 -3.28125,6.4375 -19.3125,13.375 -11.5,1.03125 -9.46875,19.0625 1.5,10.46875 -4.40625,1.40625 -1.78125,14.125 6.0625,48.75 13.28125,-0.75 1.625,8.9375 5.6875,7.46875 3.15625,10.09375 14.78125,8.34375 5.28125,-3.40625 1.28125,1.625 -3.28125,13.78125 7.0625,1.75 -1.65625,9.84375 -9.84375,8.46875 3.15625,6.8125 6.5625,6.8125 1.03125,4.5625 3.15625,10.71875 -3.65625,2.15625 -3.5625,-1.625 -1.5,2.25 0.375,10.625 -2.15625,4.03125 2.78125,3.53125 -0.5,2.78125 1.40625,0.21875 4.28125,-2.03125 2.03125,-6.0625 18.9375,-19.4375 2.5313,-2.28125 1.7812,-4.53125 -1.2812,-5.5625 -3.0313,-3.03125 -0.75,-3.78125 -5.0625,0.5 -2,-1.78125 4.7813,-5.3125 5.8125,-3.28125 2.0312,-0.75 0.5,10.09375 3.0313,4.3125 4.2812,-3.03125 6.8125,4.28125 3.5625,-0.75 3.5313,-6.3125 -1.5313,-7.59375 1.2813,-0.75 2.75,3.28125 4.5625,-0.25 1.25,3.78125 -7.8125,10.375 -1.5313,3.78125 0.7813,7.0625 4.2812,4.5625 -0.5,8.84375 10.3438,1 0,7.8125 -9.0938,15.15625 2.5313,2.53125 -1,6.8125 -4.8125,2.53125 -0.5,8.09375 3.5312,1.25 9.0938,-1.75 4.0312,-5.3125 3.5313,0.75 -0.25,3.28125 5.5625,3.78125 2.5312,3.8125 0.25,13.875 4.5625,1.25 -0.7812,-2.75 7.0937,-3.8125 -2.5312,-5.53125 1.25,-2.53125 11.375,3.03125 7.5625,1 2.7812,6.8125 5.3125,3.28125 4.5313,1.03125 4.3125,6.0625 0.75,5.28125 3.2812,2.03125 1.7813,-3.53125 0,-5.5625 -1.0313,-1.53125 3.0313,-5.28125 7.5937,5.28125 0.75,-2.25 5.0625,-3.28125 -1.7812,-5.8125 -3.5313,3.28125 -6.3125,1.75 -2.2812,-3.53125 -1.25,-5.8125 3.7812,-1.75 0,-2.28125 -3.7812,-5.03125 0,-9.34375 4.0312,-2.28125 -0.75,-2.28125 -5.5625,2.53125 -3.0312,4.53125 -4.0313,5.0625 -0.7812,6.0625 -4.7813,1.25 -3.2812,-4.53125 0,-3.53125 7.3125,-7.84375 -4.0313,0.25 -3.7812,1.78125 -7.5938,-3.28125 -3.0312,-9.09375 4.8125,-5.0625 0,-1.5 -4.0625,-0.25 -1.75,-4.8125 3.0312,-3.03125 4.0313,-3.28125 2.2812,-4.03125 3.7813,2.28125 4.0312,1 -1,3.28125 4.2813,3.53125 6.3437,0.75 6.5625,1.03125 2.25,-5.5625 8.8438,-7.59375 6.8125,-1.25 1.2812,-7.5625 -2.5312,-1.53125 0.5,-2.78125 4.8125,-0.5 0.25,-4.53125 -6.5625,-8.09375 -11.125,-11.625 1,-2.53125 -2.75,-3.78125 -3.0313,2.53125 -6.3125,-1.25 -5.0625,5.53125 -3.5312,1.28125 3.0312,2.25 -1.5312,5.3125 -8.0625,2.03125 -0.5313,-7.34375 -3.7812,-0.5 -0.25,-3.78125 5.0625,-5.8125 -2.0313,-4.03125 1,-2.53125 -3.7812,-1 -2,-4.03125 -1.5313,-8.59375 2.5313,-3.28125 -0.25,-2.78125 -4.5625,1.75 -6.8125,0.53125 0,-2.78125 -4.2813,0.75 -11.625,4.78125 -4.5312,-7.0625 -4.8125,0 -5.8125,-3.53125 2.7812,-5.8125 -2.5312,-3.78125 2.5312,-5.3125 -4.0312,-4.78125 -2.0313,-5.5625 1.7813,-3.53125 -2.5313,-3.28125 -0.5,-3.28125 -3.0312,0 -5.8125,-9.09375 0.25,-9.59375 -0.25,-4.0625 2.5312,-2 -1.0312,-3.03125 5.3125,-4.5625 -2.5313,-2.25 -6.3125,3 -1,-2.5 0.75,-2.03125 -4.7812,-5.3125 -4.8125,-0.75 -1.25,-2.03125 -8.5938,0.53125 -2.2812,3.78125 -2.5313,0 -2.7812,3.53125 -2.25,-1.53125 0.75,-5.78125 6.0625,-2.03125 -3.7813,-1.78125 0,-3.53125 6.0625,-3.78125 0.5,2.28125 5.3125,-0.5 -1.0312,-7.84375 1.7812,-3.78125 7.0625,-11.125 3.0313,-1.75 -1.7813,-2.53125 4.0625,-0.75 -3.2812,-5.3125 2.5312,-1.53125 6.5625,5.8125 4.5313,3.03125 4.2812,8.34375 -0.75,9.09375 -3.7812,5.3125 -5.8125,2 -0.5,5.5625 L 1043.5,516 l 7.5625,-0.5 4.5625,-4.03125 3.0313,2.25 -3.5313,5.0625 1.5,6.0625 2.0313,7.0625 3.7812,1.78125 1.2813,-9.09375 4.0312,-1 0,-2.53125 -2.0312,-5.5625 4.5625,-2.78125 -4.0625,-3.28125 -5.0313,-1 -3.5312,-6.0625 -3.5625,-9.84375 -2.25,-5.8125 2,-3.28125 7.0937,-12.125 -2.0312,-2.53125 0,-2.53125 -7.0625,1.28125 -2.7813,-1.53125 2.5313,-3.03125 13.375,-10.59375 1,-4.3125 -2.5313,-4.28125 1.5313,-8.09375 0.5,-4.28125 2.0312,-2.53125 0,-2.78125 3.7813,-2.53125 4.2812,5.0625 7.0938,-7.5625 7.8125,4.28125 4.5625,4.8125 2.25,6.8125 8.0937,1.75 6.3125,-6.8125 0,9.34375 3.2813,-2.53125 3.0312,5.3125 0.5,3.03125 3.7813,-0.75 -2.5,-7.59375 2,-0.75 7.8437,10.59375 3.0313,-4.03125 9.5937,3.03125 0,-1.5 -5.8125,-6.3125 0.5,-3.03125 2.2813,-1.03125 0,-5.03125 17.6875,-5.8125 6.3125,0.25 2,-11.625 5.8125,0 -3.0313,10.09375 -3.0312,6.59375 -5.0625,0 -3,3.03125 2.25,0.75 0,4.03125 6.3125,0.25 -4.0313,5.8125 0.75,5.8125 -3.0312,4.53125 2.0312,2.28125 2.0313,-3.03125 1.5,0.25 6.8125,-4.53125 1.7812,3.53125 -1.7812,4.53125 1.5312,3.53125 19.4375,7.09375 6.5625,-5.3125 1.25,5.8125 -4.0312,8.34375 1.7812,10.34375 5.2813,1 -0.25,3.78125 -9.3438,0.78125 -3.2812,5.8125 0.5,4.28125 4.3125,5.0625 1.5,4.03125 3.5312,0 2.0313,-2.03125 3.5312,2.78125 2.7813,4.03125 3.7812,0.53125 4.0625,6.8125 -2.0312,2.78125 -3.2813,-2.53125 -3.2812,0.75 0.5,2.78125 -0.5,4.28125 4.0312,3.28125 0,3.28125 6.0625,3.8125 4.8125,-7.84375 2.5313,0 5.2812,-5.8125 -0.25,-2.53125 1.5313,-3.28125 6.5625,0.78125 1,8.3125 4.2812,5.3125 0.7813,3.53125 -5.0625,-0.5 -3.5313,1.78125 3.5313,0.75 -0.5,6.5625 5.3125,5.5625 -1.0313,4.78125 2.0313,7.09375 2.5312,4.53125 3.7813,-1.78125 2.7812,-3.28125 -1.5312,-4.28125 -0.75,-1.78125 2.5312,-3.53125 3.2813,0 0,-2.5 -4.8125,-4.5625 0,-5.0625 1.2812,-1.75 -2.0312,-3.28125 2.2812,-1.28125 -1,-2.78125 0,-4.03125 2.25,-3.03125 6.0625,1.53125 4.5625,7.3125 2.25,-3.78125 3.3125,1 -1.7812,-3.78125 -7.0625,-2.28125 3.7812,-6.3125 3.0313,2.78125 6.3125,0.25 2.7812,4.03125 2,0 -0.25,-4.03125 4.3125,0 2,3.03125 0.5313,-2.53125 -2.5313,-4.03125 4.7813,-2.28125 -1.5,-3.78125 3.2812,0.25 3.0313,1 -1,-4.78125 -5.3125,0 -0.5,-1.53125 6.6562,-8.46875 7.3438,-1.25 0.3437,-6.78125 -8.5625,-6.0625 -1.7812,-5.53125 -2.875,-4.28125 -0.3438,-4.125 4.8125,-2.84375 7.3125,3.5625 2.875,-0.53125 0.7188,-6.25 3.1875,-0.34375 1.0937,8.5625 5.3438,8.9375 2.1562,9.4375 5.1563,1.25 3.5937,-2.65625 -1.25,-3.03125 3.2188,-1.09375 -3.4063,-7.5 -5,-8.375 -3.0312,-3.75 0.3437,-2.875 2.1563,-0.71875 2.125,1.96875 6.625,-1.0625 -1.7813,-4.46875 2.125,-3.21875 -3.2187,-3.03125 -0.5313,-14.46875 -8.375,-6.25 -2.3437,2.5 -2.8438,-1.0625 -3.9375,-4.09375 -2.8437,-2.15625 1.5937,-3.5625 -12.125,-9.125 -1.4375,-2.5 -5.7187,6.4375 -5.7188,3.75 -1.25,-2.84375 2.875,-6.625 -4.4687,0.71875 -3.4063,-7.15625 -2.6562,-4.625 1.7812,-1.25 5.875,5.53125 3.75,0 3.5938,-5.34375 -0.1875,-1.8125 3.5625,-4.625 -2.125,-2.15625 1.7812,-2.84375 -2.875,-3.9375 2.3438,-2.84375 1.0625,-2.875 9.625,5 0,-2.3125 -5,-5.34375 8.5937,-14.46875 3.9063,2.125 5.1875,-7.3125 0,-3.21875 9.6562,3.21875 10,-2.15625 1.9688,6.8125 3.75,3.1875 -1.8125,2.34375 8.5937,5.875 0.5313,4.84375 5,-1.4375 3.9375,0.875 4.625,-3.5625 -3.0313,-4.46875 1.9688,-3.90625 -1.4375,-1.09375 -2.6875,1.25 0.5625,-6.25 -6.9688,-4.28125 -7.875,-4.46875 2.6875,-8.375 -1.9687,-3.21875 -1.25,-2.6875 -3.2188,-2.5 3.75,-4.28125 3.75,-0.71875 1.4375,-6.96875 2.5,-0.875 2.1563,-3.59375 -5.1875,-0.6875 -4.6563,2.65625 -3.9062,-3.21875 -0.5625,-4.28125 -4.0938,3.21875 -2.6875,-0.71875 -0.3437,-5.71875 -3.9375,2.34375 -9.4688,1.25 -4.625,2.3125 -1.7812,2.6875 -4.8438,0.71875 -2.8437,-1.09375 -5.375,-2.5 -1.5938,-2.5 -5.7187,0.53125 -5.3438,4.3125 -1.9687,-1.25 -3.75,-1.625 0.875,-5.71875 -4.4375,-6.25 -0.5,-1.6875 z"
+           class="clickable-area"
+           onclick="showPage('area-saikung')"
+           onmouseover="showAreaTooltip(event, '西貢區')"
+           onmouseout="hideAreaTooltip()"
+           fill="transparent"
+           stroke="red"
+           stroke-width="2"
+        />
+      </g>
+      <text x="825" y="355" class="area-label">西貢</text>
+
+      <!-- Sai Kung North -->
+      <g transform="scale(0.74) translate(-50, -10)">
+        <path
+           d="m 1166.0313,211.28125 -1.9688,1.78125 0.7188,4.65625 -2.3125,2.65625 -3.5625,-0.53125 -1.9688,-1.0625 -5.5312,4.09375 -1.25,5.71875 -4.8438,3.9375 -7.3125,2.15625 -7.3125,10.875 -2.5,9.46875 -3.2187,-0.1875 2.8437,9.65625 -2.125,8.21875 -7.875,4.28125 0,-4.65625 -11.4062,0.375 -6.4375,-6.78125 1.4375,10 -1.4375,5 0.3437,3.1875 -5.3437,5 -1.0625,-6.78125 -7.5,-5 -2.5,6.09375 -8.9375,4.625 1.4375,4.28125 -7.1563,5.375 7.1563,5 2.5,-2.5 5,5 -8.2188,5.71875 6.0625,15.6875 0.7188,5.375 13.2187,8.21875 -4.2812,5.34375 -3.2188,4.28125 -24.2812,15.71875 -1.4375,8.9375 3.2187,12.84375 -3.2187,2.875 -4.6563,-10.71875 -9.625,-12.15625 -5,-6.0625 1.0625,-3.9375 8.5625,-4.625 -2.8437,-17.875 -3.5625,-6.78125 -6.4375,0 -5.7188,0 -3.2187,3.21875 -8.5625,0 -3.9375,3.9375 -2.5,-6.4375 -4.625,-3.21875 -11.87505,6.1875 0.28125,4 -3.3125,3.78125 1.78125,1.75 3.28125,2.53125 -0.25,6.0625 1,4.0625 -3.28125,6.8125 0.5,6.5625 -0.5,9.34375 5.81255,1.5 3.5312,7.34375 -1.5,7.3125 4.2813,6.3125 -1.25,3.53125 2.2812,4.03125 -3.0312,7.09375 0,10.84375 11.8437,-10.34375 33.5938,-0.5 10.625,-11.125 10.3437,1.78125 0.5,-4.3125 11.875,-14.625 0,-9.84375 6.0625,-5.3125 8.3438,-1.53125 8.0625,3.28125 6.3125,-1.75 8.0937,1.5 6.3125,-4.03125 -0.75,-4.53125 3.2813,-5.8125 -1.5313,-10.625 6.5625,-5.5625 24,5.0625 2.5313,4.03125 6.3125,2.78125 -3.0313,3.53125 0.5,6.3125 10.0938,7.84375 10.875,4.03125 7.8125,-4.03125 3.2812,-5.8125 4.3125,-0.75 4.2813,6.0625 8.0937,8.0625 4.7813,7.34375 4.0312,-1.78125 9.3438,4.03125 -0.25,6.34375 8.8437,0.75 7.5938,-5.0625 9.0937,-13.625 6.5,-4.3125 0.7188,-10 5.3437,-12.84375 -5.5312,-8.40625 1.4375,-9.28125 -6.8125,-6.96875 2.875,-10.53125 -1.4375,-7.125 7.4687,-2.6875 -0.3437,-1.1875 -3.4063,-7.5 0.375,-3.75 3.5625,-0.34375 L 1275.5,287 l 1.7813,-10.71875 -7.125,-8.75 -1.0938,-3.21875 -6.25,0 -4.4375,-1.59375 -1.625,12.3125 3.5625,5.53125 -3.1875,3.5625 -4.4687,-3.1875 -3.9375,3.90625 -1.0625,3.03125 -4.2813,0.90625 -1.25,-3.03125 -3.5937,1.78125 4.2812,7.3125 -1.9375,2.15625 3.1875,0.53125 1.8125,-2.15625 2.3125,1.25 -3.2187,5.90625 1.5937,8.75 -2.3125,3.40625 -1.4375,8.375 0.7188,3.9375 -1.9688,6.78125 1.25,3.9375 -2.125,3.03125 0.1875,1.78125 3.5625,-1.4375 -0.375,3.03125 2.3438,2.15625 0,3.40625 -5.5313,1.25 5.6875,3.75 -0.3437,2.84375 -8.9375,-0.90625 -2.125,-1.0625 -3.9375,2.875 -2.5,-3.21875 -5.1875,-0.90625 0.1875,-3.21875 2.6875,-3.90625 6.0625,-1.96875 0,-2.6875 -2.1563,-1.0625 -0.1562,-9.84375 -5.7188,-9.09375 0.3438,-3.03125 1.25,-1.78125 -1.4063,-2.875 -2.1562,-1.78125 -5.5313,5.53125 -2.1562,5.375 -1.25,9.625 -4.4688,0.1875 -5.1562,-0.71875 4.625,5.1875 4.8437,0 -0.9062,3.21875 -7.1563,0.34375 -3.9062,-0.53125 -3.5938,2.3125 -5,-3.5625 1.4375,-2.3125 5,-0.71875 1.7813,-4.65625 0.9062,-8.75 -10,-10.875 4.625,-4.65625 4.3125,0.53125 2.3125,1.25 7.3125,-6.59375 0,-9.65625 -6.0625,-0.875 -1.9687,-2.6875 3.5625,-3.75 -0.7188,-3.40625 -4.4375,-6.25 1.4063,-3.90625 3.4062,-11.4375 -2.5,-4.46875 0.3438,-3.375 4.4687,0 5.1875,1.59375 4.8125,3.75 5.5313,-2.5 0,-5.71875 -3.375,-6.25 0.875,-2.5 -5,-8.21875 2.1562,-3.5625 -4.125,-6.25 -0.875,-10 -2.6875,1.59375 -0.7187,3.9375 -1.9688,4.46875 -2.5,0.1875 0,1.96875 2.1563,4.09375 0,7.84375 -2.1563,6.4375 -4.625,3.03125 1.5938,2.6875 -0.3438,5.53125 -2.3125,1.625 -3.0625,-2.875 -1.5937,2.875 -3.2188,-0.5625 -1.5937,-4.09375 -2.5,2.3125 -1.4375,3.03125 -3.9375,0 -4.8125,3.75 0.5312,-4.09375 -1.0625,-2.3125 0.875,-4.125 2.875,-4.09375 0.7188,-6.78125 1.7812,-2.34375 0.7188,-4.4375 3.2187,0.53125 0.875,-5.1875 -3.5625,-1.78125 -2.5,1.96875 1.4375,4.09375 -2.6875,0.90625 -8.4062,-0.375 -3.2188,-5.34375 0.7188,-6.78125 1.4375,-2.15625 -5.1875,-8.03125 z"
+           class="clickable-area"
+           onclick="showPage('area-saikung')"
+           onmouseover="showAreaTooltip(event, '西貢區')"
+           onmouseout="hideAreaTooltip()"
+           fill="transparent"
+           stroke="red"
+           stroke-width="2"
+        />
+      </g>
+      <text x="814" y="214" class="area-label">西貢北</text>
+
+      <!-- Shai Tin -->
+      <g translate(-50, -7.4) transform="scale(0.74)">
+        <path
+           d="m 927.16562,312.75504 -9.28125,3.21875 5.71875,4.65625 0.6875,4.625 -16.0625,11.78125 -3.5625,-2.84375 -7.15625,2.84375 -9.28125,15 -4.625,18.9375 -5,15 6.40625,6.78125 -2.84375,1.78125 -6.4375,-5 -33.9375,38.21875 21.09375,19.28125 -5.71875,0.71875 -18.9375,-16.40625 -25.71875,27.125 -21.0625,12.5 -9.28125,-11.4375 -27.5,10 0,-3.90625 24.625,-9.65625 5,0 7.15625,9.65625 15,-7.15625 27.15625,-29.28125 -7.875,-10.34375 3.21875,-1.09375 7.84375,6.78125 35.375,-40.34375 -8.9375,-7.84375 0.375,-14.3125 3.1875,-5.6875 -3.1875,-7.15625 -13.40625,-11.28125 -0.90625,2.5 -7.8125,-0.625 -2.65625,7.0625 -3.90625,-7.59375 -6.3125,20.46875 -29.1875,0.125 -1,5.5625 -26.125,1 -1.53125,5.6875 -10.96875,1.53125 -5.1875,6.1875 0.75,5.65625 3.90625,5.9375 -0.25,10.875 -3.15625,5.5625 2.40625,10.84375 -9.71875,8.21875 -5.9375,10.96875 -6.6875,3.15625 -2.90625,5.5625 -16.40625,8.09375 0.75,4.15625 -5.3125,6.6875 -3.78125,1.53125 -1,6.1875 5.03125,5.90625 -4.28125,2.40625 -1.53125,7.71875 3.5625,8.0625 -11.375,13.65625 2.40625,21.59375 6.6875,0.875 0.625,5.0625 4.28125,4.03125 5.3125,0.125 4.3125,-5.3125 4.40625,1.53125 4.9375,-1.28125 7.3125,3.78125 3.40625,-4.78125 7.4375,-2.78125 5.0625,5.5625 16.03125,-1.15625 5.9375,-5.40625 10.46875,-0.25 9.625,-3.28125 9.0625,0.625 7.46875,-1.40625 -0.5,-6.1875 5.6875,-1.5 5.03125,3.65625 2.53125,-0.75 5.8125,-7.71875 4.65625,1.90625 25.90625,-3.28125 1.375,-4.3125 12,-3.53125 9.71875,-0.625 0.5,-5.8125 -0.875,-5.40625 9.84375,-18.96875 10.625,-1.125 20.3125,-13.5 3.15625,-6.6875 4.8125,-2.40625 5.65625,-11 -0.25,-3.78125 15.7813,-1.5 0.7812,-3.8125 -3.5312,-3.53125 0.5,-21.46875 2,-5.53125 -1.25,-10.125 -4.0313,-5.15625 1.25,-6.5625 -3.6562,-7.84375 -5.18755,-0.875 0.75,-18.1875 2.53125,-3.90625 -1.125,-12.25 -4.5625,-1.53125 2.78125,-5.15625 0.34375,-3.8125 -4.9375,2.59375 -5.375,-6.4375 5.71875,-4.65625 -4.28125,0 -6.78125,-5 z"
+           class="clickable-area"
+           onclick="showPage('area-shatin')"
+           onmouseover="showAreaTooltip(event, '沙田區')"
+           onmouseout="hideAreaTooltip()"
+           fill="transparent"
+           stroke="red"
+           stroke-width="2"
+         />
+      </g>
+      <text x="651" y="318" class="area-label">沙田</text>
+
+
+      <!-- Lautau Island -->
+      <g transform="scale(0.74) translate(-50, -10)">
+      <path
+           d="m 453.0625,620.96875 -3.65625,3.15625 -26.34375,-0.0625 -0.9375,1.15625 -9.28125,6.8125 -3.125,1.25 -4.125,-0.90625 -18.125,9.65625 -6.0625,9.09375 -6.5,8.125 -37.34375,9.5625 -5.9375,-0.875 -17.8125,1.75 -8.3125,5.1875 -7.84375,2.15625 -7.6875,7.5625 -2.03125,6.9375 -1.65625,0.875 -1.625,2.03125 4.03125,1.125 1.90625,2.03125 -3.28125,0.875 -6.0625,3.8125 -1.15625,8.3125 -0.75,-2.5 -4.65625,1.875 -2.53125,4.15625 -1.90625,-3.90625 -2.125,0.375 -2.78125,-8.0625 -3.9375,-5.0625 -2.125,-6.3125 0.375,-3.90625 -8.84375,-2.90625 -2.15625,-1.78125 -5.8125,-2.375 -8.4375,2.125 -4.9375,3.65625 -4.78125,-0.125 -1.78125,-3.28125 -7.6875,-3.15625 -5.9375,8.21875 -4.4375,-1.78125 -1,-2 -2.65625,0.625 -3.03125,-1.40625 0.125,3.9375 -3.78125,2.25 -0.25,4.0625 -2.65625,12.25 -7.1875,6.3125 -9.71875,4.78125 0.125,9.09375 3.15625,3.15625 -0.53125,11.875 L 168.5,736.125 167.09375,731.3125 156.125,737 l -5.8125,3.03125 -5.4375,0.75 -3.03125,-0.5 -5.3125,3.03125 -0.375,5.8125 -3.90625,3.03125 -3.78125,5.40625 -1.40625,5.1875 -1.75,0.75 -2.78125,1.28125 -0.125,3.53125 0.75,2.03125 4.28125,1.25 6.0625,3.28125 2.28125,3.53125 0.75,6.6875 1.40625,2.78125 -0.5,1.78125 L 135.28125,788 133,781.4375 129.46875,777.15625 125.0625,775.375 121.5,776 l -5.03125,3.15625 -1.40625,4.3125 1.90625,8.1875 -1,3.28125 -3.15625,2.53125 -12.5,1.65625 -5.4375,2.90625 -0.625,5.28125 2.78125,5.0625 0.125,12 -0.90625,3.65625 -4.90625,5.4375 -3.15625,0 -1.28125,-5.4375 -5.9375,-5.9375 -3.40625,2.40625 -1.75,-1.375 -4.3125,3.90625 0,7.9375 -4.40625,3.15625 0.25,3.53125 1.125,1.15625 -0.125,15.65625 L 69.625,861 l -1.28125,2 4.5625,1.53125 2.125,2.40625 2.65625,2 0.375,2.90625 -2,1.65625 -1.28125,4.40625 -1.375,1.28125 -1.25,0.125 -0.53125,3.78125 1.28125,1.875 2.78125,6.0625 5.15625,5.1875 6.5625,1 2.15625,2.03125 1.15625,4.40625 -1.65625,2.90625 -5.1875,0 -1,2.40625 1,1.53125 -1.25,4.65625 -2.40625,2.53125 -0.75,2.40625 1.90625,0.625 2,-1.125 1.28125,-4.0625 5.65625,-0.125 4.6875,0.25 3.65625,-0.75 -0.75,-1.65625 -3.53125,-3.15625 1.75,-4.65625 7.84375,-5.3125 8.3125,0 2.28125,-1.75 5.1875,-0.375 1.875,-0.40625 1.40625,0.65625 0.125,3.65625 -1.25,1.25 1.375,0.90625 7.4375,-3.15625 0.25,-2.90625 5.0625,-6.96875 2.90625,-4.90625 5.5625,-4.5625 8.46875,-0.5 3.78125,0 -2.28125,-0.875 -1.78125,-2.53125 2.40625,-3.53125 1.90625,-1.78125 2.65625,-1.5 2,-5.0625 3.15625,-5.15625 8.71875,-3.9375 5.1875,0 1.375,2.90625 4.5625,-5.6875 2.40625,-2.25 3.53125,0 3.28125,1.875 8.4375,3.03125 0,3.78125 -3.65625,4.1875 2.65625,3.03125 1.40625,4.40625 7.9375,5.4375 6.0625,3.03125 10.59375,10.09375 4.5625,2.53125 4.53125,-3.65625 0.65625,-5.0625 2,-4.28125 3.03125,-1.15625 2.65625,2.15625 3.53125,1.90625 1.40625,1.375 2.5,0 -1.125,4.4375 2.90625,0.875 2.15625,0.375 5.8125,-4.03125 5.90625,-0.25 6.0625,-2.40625 1.40625,-7.59375 0.625,-4.28125 -2.28125,-3.28125 -2.125,0 -2.40625,-3.15625 -4.5625,-0.875 -3.65625,3.90625 -4.78125,0.25 -6.5625,-2.28125 -5.0625,-3.15625 0,-1.625 2.40625,0.875 0.375,-3.78125 2.65625,-3.15625 3.40625,-0.375 1.375,-0.65625 1.53125,-8.3125 4.65625,-2.65625 3.40625,0.375 2.03125,3.40625 3.40625,0.625 -0.5,1.40625 5.4375,-1.78125 7.0625,-2.90625 0.75,-4.15625 3.78125,-2.03125 6.3125,0.125 3.3125,-2 5.53125,-5.0625 3.40625,-0.5 16.0625,-6.6875 8.4375,-1.03125 6.0625,3.03125 1.40625,3.8125 1.375,-1.78125 6.6875,-2.03125 2.40625,1.03125 -0.75,-5.4375 5.28125,-2.90625 5.9375,-1.125 7.59375,-6.0625 5.5625,-2.78125 2.25,0 9.875,2.65625 3.65625,2 -0.78125,-1.75 0.15625,-5.9375 -0.78125,-1.53125 1.03125,-0.875 2.25,2.78125 2.65625,5.8125 2.53125,1.25 -0.375,3.53125 0.5,4.5625 -3.90625,2.90625 -2.28125,2.65625 -1.90625,8.3125 -2.25,1.28125 -0.375,1.125 3.65625,2.28125 3.40625,4.28125 3.78125,2.90625 4.03125,4.8125 -0.625,3.90625 -2.90625,0.625 -0.875,5.3125 -3.28125,1.875 0.625,4.0625 6.6875,2.40625 4.4375,-0.53125 3.03125,4.3125 -1.15625,4.15625 6.0625,-0.75 -1.625,-3.90625 4.90625,-2.53125 5.0625,0 2.90625,-2.03125 0.125,-2.53125 2.28125,-2.78125 5.9375,-0.125 1.25,-1.125 4.40625,8.71875 7.96875,-0.625 1.90625,-6.4375 L 457,860.875 l -0.125,-4.8125 5.3125,-6.5625 4.15625,0 6.5625,-3.15625 1.40625,-6.8125 5.8125,-4.6875 -12,-2.53125 -8.59375,-3.78125 -0.5,-5.5625 -2.78125,0.53125 -3.03125,2.78125 -4.03125,1.25 -5.0625,0 -1.5,-2.28125 -0.78125,-6.0625 -3.78125,-4.03125 -4.28125,0.25 -3.78125,-6.3125 -1.03125,2.03125 -7.5625,0 -3.28125,-2.53125 0,-4.5625 12.375,-7.8125 4.53125,-4.8125 -0.75,-2.53125 4.28125,-1.5 2.28125,0.75 3.78125,-0.75 12.625,-9.09375 3.8125,1 0.5,-3.28125 -6.5625,-3.53125 -2.78125,-3.03125 -1.78125,-6.3125 -6.0625,-6.0625 -9.84375,-2 4.8125,-3.03125 -2.03125,-5.0625 -6.8125,-3.28125 -3.53125,2.78125 -7.34375,-1.28125 9.34375,-5.78125 1.03125,-4.5625 6.3125,-5.8125 5.53125,0 3.5625,3.28125 4.28125,3.8125 6.8125,2.25 2.03125,2.28125 1.5,3.53125 4.8125,2.53125 4.78125,0.25 9.09375,-3.03125 5.3125,0.75 -0.5,-5.03125 1.25,-0.78125 -0.5,-3.78125 -2.28125,-0.75 -2,-1 -0.5,-3.03125 1.75,-2.03125 5.3125,-3.28125 -4.3125,-4.28125 1.28125,-4.8125 3.78125,-2.03125 -3.78125,-4.78125 1.75,-4.8125 L 486.3125,700.75 482,699.5 l -4.03125,-3.28125 -1,-4.5625 0.25,-6.0625 2.53125,-2.25 -2.78125,-4.3125 0.5,-2.53125 2.03125,-0.5 4.03125,2.03125 5.5625,2.78125 -1.78125,-3.53125 -0.75,-3.03125 1.5,-0.78125 4.5625,0.78125 -0.5,-6.0625 -2.78125,-3.8125 -6.5625,5.8125 -1.28125,2.53125 -6.0625,-0.25 -1,-2.03125 -4.5625,-0.75 -3.28125,-1.75 0,-5.0625 4.0625,-3.03125 3.53125,0.25 5.3125,-3.53125 -2.28125,-1.53125 -5.3125,1.28125 -3.78125,-2.28125 -2.28125,-4.78125 -4.03125,-0.25 9.34375,-5.5625 0.75,-4.8125 2.28125,-1.5 0.25,-3.28125 1.78125,-1.03125 4.53125,1.78125 10.09375,0 4.3125,-1.53125 2,-4.03125 3.28125,-0.5 5.5625,2.28125 3.78125,5.03125 7.59375,-2.53125 -0.5,-2.5 -2.4375,-5.78125 0.125,-1.125 -57.09375,0.21875 -4.40625,-3.15625 z"
+           class="clickable-area"
+           onclick="showPage('area-lantau')"
+           onmouseover="showAreaTooltip(event, '大嶼山')"
+           onmouseout="hideAreaTooltip()"
+           fill="transparent"
+           stroke="red"
+           stroke-width="2"
+        />
+      </g>
+      <text x="185" y="555" class="area-label">大嶼山</text>
+
+    </svg>
+
+</div>
+
+  </section>
+</section>
+
+</div>
+
+    <!-- 上水 Sub Page -->
+
+            <ul>
+                <li><button onclick="showPage('main')">主頁</button>
+                <li><button onclick="showPage('yuenlong')">元朗</button></li>
+                <li><button onclick="showPage('tuenmun')">屯門</button></li>
+                <li><button onclick="showPage('fanling')">粉嶺</button></li>
+                <li><button onclick="showPage('sheungshui')">上水</button>
+                <li><button onclick="showPage('shatin')">沙田/大埔</button>
+            </ul>
+
+    <div id="sheungshui-page" class="page-content">
+
+
+        <div class="route-container">
+
+            <div class="route-header">
+                <h2>上水 ⇄ 香園圍口岸</h2>
+            </div>
+
+            <!-- Route Selector -->
+            <div class="route-selector-container">
+                <label for="routeSelector_sheungshui">選擇路線：</label>
+                <select id="routeSelector_sheungshui" onchange="changeRoute('sheungshui')">
+                    <option value="B7">B7 專營巴士</option>
+                    <option value="59S">59S 專線小巴</option>
+                </select>
+            </div>
+
+            <!-- B7 Route -->
+            <div id="route_sheungshui_B7" class="route-details">
+                <div class="direction-header">B7 - 往香園圍口岸</div>
+                <table class="station-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">站序</th>
+                            <th>車站名稱</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="station-number">1</span></td>
+                            <td class="station-name">上水 (寶運路)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">2</span></td>
+                            <td class="station-name">鳳南路花園, 馬會道</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">3</span></td>
+                            <td class="station-name">北區運動場, 馬會道</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">4</span></td>
+                            <td class="station-name">天平邨天明樓, 馬會道</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">5</span></td>
+                            <td class="station-name">心誠中學, 馬會道</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">6</span></td>
+                            <td class="station-name">璧峰路, 馬會道</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">7</span></td>
+                            <td class="station-name mtr">粉嶺站 - A2 出口, 粉嶺車站路</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">8</span></td>
+                            <td class="station-name">塘坑, 馬會道</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">9</span></td>
+                            <td class="station-name">粉嶺公路巴士轉乘站</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">10</span></td>
+                            <td class="station-name">香園圍口岸</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="direction-header">B7 - 往上水</div>
+                <table class="station-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">站序</th>
+                            <th>車站名稱</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="station-number">1</span></td>
+                            <td class="station-name">香園圍口岸</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">2</span></td>
+                            <td class="station-name">塘坑, 馬會道</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">3</span></td>
+                            <td class="station-name mtr">粉嶺站 - A2 出口, 粉嶺車站路</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">4</span></td>
+                            <td class="station-name">粉嶺法院大樓, 馬會道</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">5</span></td>
+                            <td class="station-name">北區公園北門, 馬會道</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">6</span></td>
+                            <td class="station-name">順欣花園, 馬會道</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">7</span></td>
+                            <td class="station-name">符興街, 馬會道</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">8</span></td>
+                            <td class="station-name">鳳溪第一中學, 馬會道</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">9</span></td>
+                            <td class="station-name">上水 (寶運路)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 59S Route -->
+            <div id="route_sheungshui_59S" class="route-details hidden">
+                <div class="direction-header">小巴59S - 往香園圍</div>
+                <table class="station-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">站序</th>
+                            <th>車站名稱</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="station-number">1</span></td>
+                            <td class="station-name">上水站小巴總站</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">2</span></td>
+                            <td class="station-name">新豐路, 近石湖墟郵政局</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">3</span></td>
+                            <td class="station-name">文錦渡路, 近新屋嶺</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">4</span></td>
+                            <td class="station-name">蓮麻坑路, 近瓦窰村兒童遊樂場</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">5</span></td>
+                            <td class="station-name">蓮麻坑路, 近打鼓嶺警署</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">6</span></td>
+                            <td class="station-name">香園圍邊境管制站小巴總站</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="direction-header">小巴59S - 往上水</div>
+                <table class="station-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">站序</th>
+                            <th>車站名稱</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="station-number">1</span></td>
+                            <td class="station-name">香園圍邊境管制站小巴總站</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">2</span></td>
+                            <td class="station-name">蓮麻坑路, 近打鼓嶺警署</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">3</span></td>
+                            <td class="station-name">蓮麻坑路, 近瓦窰村兒童遊樂場</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">4</span></td>
+                            <td class="station-name">文錦渡路, 近新屋嶺</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">5</span></td>
+                            <td class="station-name">寶石湖路, 近莆上村</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">6</span></td>
+                            <td class="station-name">新豐路, 近石湖墟郵政局</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">7</span></td>
+                            <td class="station-name">上水站小巴總站</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <button class="back-btn" onclick="showPage('main')">返回主頁</button>
+    </div>
+
+    <!-- 沙田/大埔 Sub Page -->
+    <div id="shatin-page" class="page-content">
+        <div class="route-container">
+            <div class="route-header">
+                <h2>沙田/大埔 ⇄ 香園圍口岸</h2>
+            </div>
+
+            <div class="direction-header">B8 - 香園圍口岸往大圍站</div>
+            <table class="station-table">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">站序</th>
+                        <th>車站名稱</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="station-number">1</span></td>
+                        <td class="station-name">香園圍口岸</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">2</span></td>
+                        <td class="station-name">翠怡花園, 大埔太和路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">3</span></td>
+                        <td class="station-name">大埔舊墟遊樂場, 大埔太和路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">4</span></td>
+                        <td class="station-name">寶鄉街</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">5</span></td>
+                        <td class="station-name">運頭角里, 廣福道</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">6</span></td>
+                        <td class="station-name">廣福邨, 大埔公路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">7</span></td>
+                        <td class="station-name">新界鄉議局大樓, 大涌橋路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">8</span></td>
+                        <td class="station-name">沙田第一城第 13 座, 大涌橋路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">9</span></td>
+                        <td class="station-name">富豪花園, 大涌橋路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">10</span></td>
+                        <td class="station-name">麗豪酒店, 大涌橋路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">11</span></td>
+                        <td class="station-name">乙明邨, 大涌橋路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">12</span></td>
+                        <td class="station-name">曾大屋, 大涌橋路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">13</span></td>
+                        <td class="station-name">秦石邨, 車公廟路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">14</span></td>
+                        <td class="station-name">車公廟, 車公廟路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">15</span></td>
+                        <td class="station-name">大圍站</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="direction-header">B8 - 大圍站往香園圍口岸</div>
+            <table class="station-table">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">站序</th>
+                        <th>車站名稱</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="station-number">1</span></td>
+                        <td class="station-name mtr">大圍站</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">2</span></td>
+                        <td class="station-name">車公廟, 車公廟路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">3</span></td>
+                        <td class="station-name">秦石邨, 車公廟路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">4</span></td>
+                        <td class="station-name">曾大屋, 大涌橋路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">5</span></td>
+                        <td class="station-name">乙明邨, 大涌橋路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">6</span></td>
+                        <td class="station-name">麗豪酒店, 大涌橋路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">7</span></td>
+                        <td class="station-name">富豪花園, 大涌橋路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">8</span></td>
+                        <td class="station-name">沙田第一城, 大涌橋路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">9</span></td>
+                        <td class="station-name">濱景花園, 大涌橋路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">10</span></td>
+                        <td class="station-name">廣福邨, 大埔公路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">11</span></td>
+                        <td class="station-name">廣福道</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">12</span></td>
+                        <td class="station-name">寶鄉橋, 寶鄉街</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">13</span></td>
+                        <td class="station-name">林村河畔, 大埔太和路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">14</span></td>
+                        <td class="station-name">太和邨, 大埔太和路</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">15</span></td>
+                        <td class="station-name">香園圍口岸</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <button class="back-btn" onclick="showPage('main')">返回主頁</button>
+    </div>
+
+    <!-- 屯門 Sub Page -->
+    <div id="tuenmun-page" class="page-content">
+        <div class="route-container">
+            <div class="route-header">
+                <h2>屯門 ⇄ 香園圍口岸</h2>
+            </div>
+
+            <div class="direction-header">B9 - 往香園圍口岸</div>
+            <table class="station-table">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">站序</th>
+                        <th>車站名稱</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="station-number">1</span></td>
+                        <td class="station-name">屯門站總站</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">2</span></td>
+                        <td class="station-name">形點 II</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">3</span></td>
+                        <td class="station-name">形點 I</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">4</span></td>
+                        <td class="station-name">香園圍口岸</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="direction-header">B9 - 往屯門站</div>
+            <table class="station-table">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">站序</th>
+                        <th>車站名稱</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="station-number">1</span></td>
+                        <td class="station-name">香園圍口岸<span class="terminal-marker">總站</span></td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">2</span></td>
+                        <td class="station-name">元點</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">3</span></td>
+                        <td class="station-name">形點 I</td>
+                    </tr>
+                    <tr>
+                        <td><span class="station-number">4</span></td>
+                        <td class="station-name mtr">屯門站總站<span class="terminal-marker">終點站</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <button class="back-btn" onclick="showPage('main')">返回主頁</button>
+    </div>
+
+    <!-- 元朗 Sub Page -->
+    <div id="yuenlong-page" class="page-content">
+        <div class="route-container">
+            <div class="route-header">
+                <h2>元朗 ⇄ 香園圍口岸</h2>
+            </div>
+
+            <!-- Route Selector -->
+            <div class="route-selector-container">
+                <label for="routeSelector_yuenlong">選擇路線：</label>
+                <select id="routeSelector_yuenlong" onchange="changeRoute('yuenlong')">
+                    <option value="B9A">B9A 專營巴士</option>
+                    <option value="B9">B9 專營巴士</option>
+                </select>
+            </div>
+
+            <!-- B9A Route -->
+            <div id="route_yuenlong_B9A" class="route-details">
+                <div class="direction-header">B9A - 往元朗（西）</div>
+                <table class="station-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">站序</th>
+                            <th>車站名稱</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="station-number">1</span></td>
+                            <td class="station-name">香園圍口岸<span class="terminal-marker">總站</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">2</span></td>
+                            <td class="station-name">元點</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">3</span></td>
+                            <td class="station-name">元朗又新街</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">4</span></td>
+                            <td class="station-name">元朗大棠路</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">5</span></td>
+                            <td class="station-name">元朗（西）總站<span class="terminal-marker">終點站</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="direction-header">B9A - 往香園圍</div>
+                <table class="station-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">站序</th>
+                            <th>車站名稱</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="station-number">1</span></td>
+                            <td class="station-name">元朗（西）總站<span class="terminal-marker">總站</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">2</span></td>
+                            <td class="station-name">香港家庭計劃指導會</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">3</span></td>
+                            <td class="station-name">元朗廣場</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">4</span></td>
+                            <td class="station-name">元朗同樂街</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">5</span></td>
+                            <td class="station-name">元朗谷亭街</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">6</span></td>
+                            <td class="station-name">形點 II </td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">7</span></td>
+                            <td class="station-name mtr">形點 I</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">8</span></td>
+                            <td class="station-name">香園圍口岸<span class="terminal-marker">終點站</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- B9 Route -->
+            <div id="route_yuenlong_B9" class="route-details hidden">
+                <div class="direction-header">B9 - 往香園圍口岸（經元朗）</div>
+                <table class="station-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">站序</th>
+                            <th>車站名稱</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="station-number">1</span></td>
+                            <td class="station-name">屯門站總站<span class="terminal-marker">總站</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">2</span></td>
+                            <td class="station-name">形點 II</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">3</span></td>
+                            <td class="station-name">形點 I</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">4</span></td>
+                            <td class="station-name">香園圍口岸<span class="terminal-marker">終點站</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="direction-header">B9 - 往屯門站（經元朗）</div>
+                <table class="station-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">站序</th>
+                            <th>車站名稱</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="station-number">1</span></td>
+                            <td class="station-name">香園圍口岸<span class="terminal-marker">總站</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">2</span></td>
+                            <td class="station-name">元點</td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">3</span></td>
+                            <td class="station-name">形點 I </td>
+                        </tr>
+                        <tr>
+                            <td><span class="station-number">4</span></td>
+                            <td class="station-name">屯門站總站<span class="terminal-marker">終點站</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <button class="back-btn" onclick="showPage('main')">返回主頁</button>
+    </div>
+
+    <!-- Other pages remain the same... -->
+    <div id="fanling-page" class="page-content">
+        <div class="route-container">
+            <div class="route-header">
+                <h2>粉嶺 - B7, 小巴 59S 路線資訊</h2>
+            </div>
+            <p style="padding: 20px; font-size: 16px; color: #333;">路線資訊與上水相同，請參考上水頁面</p>
+        </div>
+        <button class="back-btn" onclick="showPage('main')">返回主頁</button>
+    </div>
+
+    <div id="taipo-page" class="page-content">
+        <div class="route-container">
+            <div class="route-header">
+                <h2>大埔 - B8 路線資訊</h2>
+            </div>
+            <p style="padding: 20px; font-size: 16px; color: #333;">請參考沙田頁面的B8路線資訊</p>
+        </div>
+        <button class="back-btn" onclick="showPage('main')">返回主頁</button>
+    </div>
+
+        <!-- Yuen Long Area Info Page -->
+    <div id="area-yuenlong-page" class="page-content">
+        <div class="area-info-container">
+            <div class="area-header">
+                <h1>元朗區</h1>
+                <p>新界西北部的主要商業及住宅區</p>
+            </div>
+
+            <div class="area-content">
+                <div class="info-card">
+                    <h3>📍 地理位置</h3>
+                    <p>元朗區位於新界西北部，北接深圳，是香港面積第二大的行政區。</p>
+                </div>
+
+                <div class="info-card">
+                    <h3>🏛️ 歷史文化</h3>
+                    <p>元朗擁有豐富的歷史，包括屏山文物徑、聚星樓等古蹟。</p>
+                </div>
+
+                <div class="info-card">
+                    <h3>🚌 交通連接</h3>
+                    <p>西鐵綫元朗站、輕鐵網絡，以及多條巴士路線包括B9、B9A連接香園圍口岸。</p>
+                </div>
+
+                <div class="info-card">
+                    <h3>🛍️ 購物飲食</h3>
+                    <p>YOHO MALL形點、元朗廣場、大棠路美食街等。</p>
+                </div>
+
+                <div class="info-card">
+                    <h3>🌳 休閒設施</h3>
+                    <p>元朗公園、大棠有機生態園、南生圍等自然景點。</p>
+                </div>
+
+                <div class="info-card">
+                    <h3>🏘️ 主要屋邨</h3>
+                    <p>朗屏邨、元朗邨、天水圍新市鎮等大型住宅區。</p>
+                </div>
+            </div>
+
+            <button class="back-btn" onclick="showPage('main')">返回主頁</button>
+        </div>
+    </div>
+
+    <!-- Tuen Mun Area Info Page -->
+    <div id="area-tuenmun-page" class="page-content">
+        <div class="area-info-container">
+            <div class="area-header">
+                <h1>屯門區</h1>
+                <p>新界西部的新市鎮</p>
+            </div>
+
+            <div class="area-content">
+                <div class="info-card">
+                    <h3>📍 地理位置</h3>
+                    <p>屯門區位於新界西部，面向后海灣，是香港最早發展的新市鎮之一。</p>
+                </div>
+
+                <div class="info-card">
+                    <h3>🚌 交通連接</h3>
+                    <p>西鐵綫屯門站、輕鐵網絡，B9巴士連接香園圍口岸。</p>
+                </div>
+
+                <div class="info-card">
+                    <h3>🛍️ 購物飲食</h3>
+                    <p>屯門市廣場、V city、屯門時代廣場等大型商場。</p>
+                </div>
+            </div>
+
+            <button class="back-btn" onclick="showPage('main')">返回主頁</button>
+        </div>
+    </div>
+
+    <!-- North District Area Info Page -->
+    <div id="area-north-page" class="page-content">
+        <div class="area-info-container">
+            <div class="area-header">
+                <h1>北區</h1>
+                <p>香港最北部的行政區，包括上水、粉嶺等地區</p>
+            </div>
+
+            <div class="area-content">
+                <div class="info-card">
+                    <h3>📍 地理位置</h3>
+                    <p>北區位於新界最北部，與深圳接壤，包括上水、粉嶺、打鼓嶺等地區。</p>
+                </div>
+
+                <div class="info-card">
+                    <h3>🚌 交通連接</h3>
+                    <p>東鐵綫上水站、粉嶺站，B7巴士及59S小巴連接香園圍口岸。</p>
+                </div>
+
+                <div class="info-card">
+                    <h3>🛍️ 購物飲食</h3>
+                    <p>上水廣場、粉嶺名都、聯和墟等購物區。</p>
+                </div>
+
+                <div class="info-card">
+                    <h3>🌳 自然景點</h3>
+                    <p>塱原濕地、鳳溪、雙魚河等自然保育區。</p>
+                </div>
+            </div>
+
+            <button class="back-btn" onclick="showPage('main')">返回主頁</button>
+        </div>
+    </div>
+
+    <!-- Tai Po Area Info Page -->
+    <div id="area-taipo-page" class="page-content">
+        <div class="area-info-container">
+            <div class="area-header">
+                <h1>大埔區</h1>
+                <p>新界東部的重要市鎮</p>
+            </div>
+
+            <div class="area-content">
+                <div class="info-card">
+                    <h3>📍 地理位置</h3>
+                    <p>大埔區位於新界東部，吐露港北岸，是一個山多平地少的地區。</p>
+                </div>
+
+                <div class="info-card">
+                    <h3>🚌 交通連接</h3>
+                    <p>東鐵綫大埔墟站、太和站，B8巴士連接香園圍口岸。</p>
+                </div>
+
+                <div class="info-card">
+                    <h3>🛍️ 購物飲食</h3>
+                    <p>大埔超級城、大埔墟街市及熟食中心。</p>
+                </div>
+            </div>
+
+            <button class="back-btn" onclick="showPage('main')">返回主頁</button>
+        </div>
+    </div>
+
+    <!-- Sha Tin Area Info Page -->
+    <div id="area-shatin-page" class="page-content">
+        <div class="area-info-container">
+            <div class="area-header">
+                <h1>沙田區</h1>
+                <p>新界規模最大的新市鎮</p>
+            </div>
+
+            <div class="area-content">
+                <div class="info-card">
+                    <h3>📍 地理位置</h3>
+                    <p>沙田區位於新界東部，城門河兩岸，是香港人口最多的區域之一。</p>
+                </div>
+
+                <div class="info-card">
+                    <h3>🚌 交通連接</h3>
+                    <p>東鐵綫、馬鞍山綫多個車站，B8巴士連接香園圍口岸。</p>
+                </div>
+
+                <div class="info-card">
+                    <h3>🛍️ 購物飲食</h3>
+                    <p>新城市廣場、沙田中心、禾輋廣場等大型商場。</p>
+                </div>
+            </div>
+
+            <button class="back-btn" onclick="showPage('main')">返回主頁</button>
+        </div>
+    </div>
+
+    <!-- Other area pages (simplified) -->
+    <div id="area-saikung-page" class="page-content">
+        <div class="area-info-container">
+            <div class="area-header">
+                <h1>西貢區</h1>
+                <p>香港後花園</p>
+            </div>
+            <p>西貢區（英語：Sai Kung District）是香港十八區其中一區，位於新界東部，面積12,680公頃，當中包括東面水域內的70多個島嶼</p>
+
+            <aside>
+            <p>由於西貢區大部份地方都未開發，維持原來的自然郊野狀態，多年前開始已被譽爲「香港後花園」，成為市民日常郊遊的好去處；而除了西貢市、將軍澳和開發中的安達臣道石礦場以外，西貢區較爲集中的居住區還包括蠔涌和清水灣半島東岸。</p>
+            </aside>
+
+            <p>傳統的市鎮中心爲西貢市，不過自1980年代中期香港政府於西貢區南部的將軍澳開發新市鎮後，西貢區的城市化和商業活動都集中在將軍澳新市鎮，而西貢市維持較低程度的開發狀態。</p>
+            <p>根據2021年香港人口統計，西貢區人口有489,037人，絕大部分人口都集中在南面的將軍澳新市鎮。</p>
+            <button class="back-btn" onclick="showPage('main')">返回主頁</button>
+        </div>
+    </div>
+
+    <div id="area-kowloon-page" class="page-content">
+        <div class="area-info-container">
+            <div class="area-header">
+                <h1>九龍</h1>
+                <p>香港市區核心地帶</p>
+            </div>
+            <p>九龍區詳細資訊待編輯</p>
+            <button class="back-btn" onclick="showPage('main')">返回主頁</button>
+        </div>
+    </div>
+
+    <div id="area-hkisland-page" class="page-content">
+        <div class="area-info-container">
+            <div class="area-header">
+                <h1>香港島</h1>
+                <p>香港的經濟及政治中心</p>
+            </div>
+            <p>香港島詳細資訊待編輯</p>
+            <button class="back-btn" onclick="showPage('main')">返回主頁</button>
+        </div>
+    </div>
+
+    <div id="area-lantau-page" class="page-content">
+        <div class="area-info-container">
+            <div class="area-header">
+                <h1>大嶼山</h1>
+                <p>香港最大的島嶼</p>
+            </div>
+
+            <div class="image-container">
+             <picture>
+              <!-- Large screens: image 2 -->
+              <source media="(min-width: 1024px)" srcset="Lantau1.jpg">
+
+              <!-- Medium screens: image 1 -->
+              <source media="(min-width: 600px)" srcset="Lantau2.jpg">
+
+              <!-- Small screens: fallback to alt text -->
+              <img src="Lantau1.jpg" alt="大嶼山詳細資訊待編輯" class="responsive-img">
+             </picture>
+            </div>
+
+            </div>
+
+            <button class="back-btn" onclick="showPage('main')">返回主頁</button>
+        </div>
+    </div>
+
+
+  <!-- JavaScript goes here -->
+  <script>
+            function showPage(page) {
+            // Hide all pages
+            document.getElementById('main-page').style.display = 'none';
+            document.querySelectorAll('.page-content').forEach(p => {
+                p.style.display = 'none';
+            });
+
+            // Hide main-only elements
+            document.querySelectorAll('.main-only').forEach(el => {
+                el.style.display = 'none';
+            });
+
+            // Show requested page
+            if (page === 'main') {
+                document.getElementById('main-page').style.display = 'flex';
+                document.querySelectorAll('.main-only').forEach(el => {
+                el.style.display = 'block';
+            });
+
+            } else {
+                const pageElement = document.getElementById(page + '-page');
+                if (pageElement) {
+                    pageElement.style.display = 'block';
+                }
+            }
+        }
+
+        function switchMapView() {
+            const selector = document.getElementById('mapViewSelector');
+            const selectedView = selector.value;
+
+            // Hide route search box when not in bus route mode
+            const routeSearchBox = document.querySelector('.route-search-box');
+            if (selectedView === 'bus-route') {
+                routeSearchBox.classList.add('active');
+            } else {
+                routeSearchBox.classList.remove('active');
+            }
+
+            // Hide all map views
+            document.querySelectorAll('.map-view').forEach(view => {
+                view.classList.remove('active');
+            });
+
+            // Show selected view
+            document.getElementById(selectedView).classList.add('active');
+        }
+
+        function searchRoute() {
+            const routeInput = document.getElementById('routeSearchInput').value.toUpperCase();
+            const validRoutes = ['B7', 'B8', 'B9', 'B9A'];
+
+            if (validRoutes.includes(routeInput)) {
+                let targetPage = '';
+                switch(routeInput) {
+                    case 'B7':
+                        targetPage = 'sheungshui';
+                        break;
+                    case 'B8':
+                        targetPage = 'shatin';
+                        break;
+                    case 'B9':
+                        targetPage = 'tuenmun';
+                        break;
+                    case 'B9A':
+                        targetPage = 'yuenlong';
+                        break;
+                }
+                showPage(targetPage);
+            } else {
+                alert('請輸入有效的巴士路線: B7, B8, B9, B9A');
+            }
+        }
+
+        function changeRoute(location) {
+            const selector = document.getElementById('routeSelector_' + location);
+            const selectedRoute = selector.value;
+
+            // Hide all route details for this location
+            document.querySelectorAll('#' + location + '-page .route-details').forEach(detail => {
+                detail.classList.add('hidden');
+            });
+
+            // Show selected route details
+            const selectedDetail = document.getElementById('route_' + location + '_' + selectedRoute);
+            if (selectedDetail) {
+                selectedDetail.classList.remove('hidden');
+            }
+        }
+
+        // Area tooltip functions
+        function showAreaTooltip(event, areaName) {
+            const tooltip = document.getElementById('areaTooltip');
+            tooltip.textContent = areaName;
+            tooltip.style.display = 'block';
+            tooltip.style.left = (event.pageX + 10) + 'px';
+            tooltip.style.top = (event.pageY - 30) + 'px';
+        }
+
+        function hideAreaTooltip() {
+            const tooltip = document.getElementById('areaTooltip');
+            tooltip.style.display = 'none';
+        }
+
+        // Update tooltip position on mouse move
+        document.addEventListener('DOMContentLoaded', function() {
+            const mapContainer = document.querySelector('.map-container');
+            if (mapContainer) {
+                mapContainer.addEventListener('mousemove', function(e) {
+                    const tooltip = document.getElementById('areaTooltip');
+                    if (tooltip && tooltip.style.display === 'block') {
+                        tooltip.style.left = (e.pageX + 10) + 'px';
+                        tooltip.style.top = (e.pageY - 30) + 'px';
+                    }
+                });
+            }
+        });
+  </script>
+
+</body>
+</html>
